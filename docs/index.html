@@ -142,6 +142,7 @@ footer strong { color: var(--ink); }
     </div>
     <h1 id="tone">—</h1>
     <p class="lede" id="toneNote"></p>
+    <div class="note" id="riskbar" hidden style="margin-top:10px"></div>
   </header>
 
   <div class="panel" id="panel"></div>
@@ -287,8 +288,16 @@ footer strong { color: var(--ink); }
   function render(d) {
     const m = d.market || {};
     $('dateline').textContent = `${d.date} ${weekday(d.date)} 收盘`;
-    $('tone').innerHTML = esc(m.tone || '—') + `<small>今日定调</small>`;
-    $('toneNote').textContent = m.toneNote || '';
+    if (m.scene) {   // 2026-11-27 起：盘面与风险档位分两行（只改显示）
+      $('tone').innerHTML = esc(m.scene) + `<small>今日盘面</small>`;
+      $('toneNote').textContent = m.sceneNote || '';
+      $('riskbar').hidden = false;
+      $('riskbar').innerHTML = `<b>风险档位：${esc(m.riskLevel || m.tone || '—')}</b>　${esc(m.riskWhy || '')}` + (m.riskRelease ? `<div style="margin-top:4px;color:var(--muted)">解除条件：${esc(m.riskRelease)}</div>` : '');
+    } else {
+      $('tone').innerHTML = esc(m.tone || '—') + `<small>今日定调</small>`;
+      $('toneNote').textContent = m.toneNote || '';
+      $('riskbar').hidden = true;
+    }
     $('panel').hidden = m.fg == null;
     $('panel').innerHTML = m.fg == null ? '' : gaugeFG(m.fg, m.fgLabel || '') + gaugeBond(m.bond ?? 0, m.bondLabel || '') + gaugeTrend(m) + gaugeUS(m.usRed ?? 0);
     if (m.fg == null && !m.tone) { $('tone').innerHTML = '候选清单<small>这一天还没有大盘温度计</small>'; }
