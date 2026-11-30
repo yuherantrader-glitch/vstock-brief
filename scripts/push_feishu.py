@@ -52,7 +52,10 @@ if d["date"] != today and not catchup and not pushed:
             f"可能是非交易日，或者本机的每日流程没有跑完（电脑没开机、网络不通）。" + late_note)
 else:
     title, tmpl = f"vstock 收盘简报 · {d['date']}" + ("（补推）" if catchup else ""), {"防守观望": "orange", "台风预警": "red"}.get(m.get("tone"), "blue")
-    lines = [f"**定调：{m.get('tone', '—')}**　{m.get('toneNote', '')}",
+    head = ([f"**今日盘面：{m['scene']}**　{m.get('sceneNote', '')}",       # 2026-11-27：盘面和风险档位分两行
+             f"**风险档位：{m['riskLevel']}**　{m.get('riskWhy', '')}" + (f"\n解除：{m['riskRelease']}" if m.get("riskRelease") else "")]
+            if m.get("scene") else [f"**定调：{m.get('tone', '—')}**　{m.get('toneNote', '')}"])
+    lines = head + [
              f"恐贪 **{m.get('fg', '—')}**（{m.get('fgLabel', '')}）　股债性价比 **{m.get('bond', '—')}°C**（{m.get('bondLabel', '')}）　美股风险层 {m.get('usRed', '—')} 红"]
     if d["radar"]:
         lines.append("\n**动量雷达**")
