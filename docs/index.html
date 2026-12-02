@@ -181,6 +181,8 @@ footer strong { color: var(--ink); }
       <div class="ticks"><span>0 恐惧</span><span>贪婪 100</span></div></div>`;
   }
   function gaugeBond(v, label) {
+    if (v == null) return `<div class="gauge"><span class="lab">股债性价比</span>
+      <span class="val">—<em>${esc(label || '未取到')}</em></span></div>`;
     return `<div class="gauge"><span class="lab">股债性价比</span>
       <span class="val">${v}°C<em>${esc(label)}</em></span>
       <div class="scale" aria-hidden="true"><span style="width:100%;background:linear-gradient(90deg,#2f6fb0,#b9c0c7 50%,#c4302b)"></span></div>
@@ -299,7 +301,7 @@ footer strong { color: var(--ink); }
       $('riskbar').hidden = true;
     }
     $('panel').hidden = m.fg == null;
-    $('panel').innerHTML = m.fg == null ? '' : gaugeFG(m.fg, m.fgLabel || '') + gaugeBond(m.bond ?? 0, m.bondLabel || '') + gaugeTrend(m) + gaugeUS(m.usRed ?? 0);
+    $('panel').innerHTML = m.fg == null ? '' : gaugeFG(m.fg, m.fgLabel || '') + gaugeBond(m.bond, m.bondLabel || '') + gaugeTrend(m) + gaugeUS(m.usRed ?? 0);
     if (m.fg == null && !m.tone) { $('tone').innerHTML = '候选清单<small>这一天还没有大盘温度计</small>'; }
     $('risk').innerHTML = m.risk ? `<b>风险传导</b>　${esc(m.risk)}` : '';
     $('risk').hidden = !m.risk;
