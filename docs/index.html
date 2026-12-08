@@ -160,7 +160,8 @@ footer strong { color: var(--ink); }
   </footer>
 </div>
 
-<script src="latest.js"></script>
+<!-- 2026-12-07：GitHub Pages 对文件缓存 10 分钟，飞书里点开会看到上一期；带时间戳加载最新数据 -->
+<script>document.write('<script src="latest.js?t=' + Date.now() + '"><\/script>');</script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
