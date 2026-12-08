@@ -86,7 +86,8 @@ card = {"config": {"wide_screen_mode": True},
         "header": {"title": {"tag": "plain_text", "content": title}, "template": tmpl},
         "elements": [{"tag": "markdown", "content": body},
                      {"tag": "action", "actions": [{"tag": "button", "type": "primary",
-                       "text": {"tag": "plain_text", "content": "打开完整简报"}, "url": page}]}]}
+                       "text": {"tag": "plain_text", "content": "打开完整简报"},
+                       "url": page + ("&" if "?" in page else "?") + f"v={d['date']}"}]}]}  # 2026-12-07：绕过 Pages 缓存
 
 if os.environ.get("DRY_RUN"):
     print(title); print(body); print(page); sys.exit(0)
