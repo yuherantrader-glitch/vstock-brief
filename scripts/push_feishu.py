@@ -9,7 +9,9 @@ now = datetime.fromisoformat(os.environ["NOW"]) if os.environ.get("NOW") else da
 # 定时触发时，按「本该推送的那个晚上」判断数据是否最新：中午以前跑的，算前一个工作日晚上的那次。
 scheduled = os.environ.get("GITHUB_EVENT_NAME", "schedule") == "schedule"
 slot = now.date()
-if scheduled and now.hour < 12:
+# 2026-12-11：12-10 19:50 那次拖到 12-11 12:47 才跑，按旧规则（中午以前才算前一晚）被当成 12-11 的，
+# 发了一张「12-11 没有新数据」。定时任务不可能提前跑，所以当天 19:30 以前跑的，一律算上一个工作日晚上的那次。
+if scheduled and now.time() < datetime.strptime("19:30", "%H:%M").time():
     slot -= timedelta(days=1)
     while slot.weekday() >= 5:
         slot -= timedelta(days=1)
