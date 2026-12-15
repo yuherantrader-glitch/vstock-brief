@@ -64,8 +64,9 @@ else:
         for r in d["radar"][:8]:
             tag = "　例行公告" if r.get("routine") else ""
             lines.append(f"- {r['name']} {r['code']}　{fmt(r['chg'])}　量 {r['rvol']}x　{r['hits']}{tag}")
-    a = [s for s in d["swing"] if s["grade"] == "A"]
-    lines.append(f"\n**突破** A {len(a)} · B {len(d['swing']) - len(a)}")
+    a = [s for s in d.get("swing") or [] if s["grade"] == "A"]
+    if d.get("swing"):                                   # 2026-12-14 突破停用后不再出现
+        lines.append(f"\n**突破** A {len(a)} · B {len(d['swing']) - len(a)}")
     for s in a:
         lines.append(f"- {s['name']} {s['code']}　{s['status']}　触发 {s['trigger']}　止损 {s['stop']}")
     p = d.get("paper")      # 信号台（模拟交易），2026-11-25 加入；与 vstock/share.py 的 paper_lines 写法一致
