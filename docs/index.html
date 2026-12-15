@@ -154,7 +154,7 @@ footer strong { color: var(--ink); }
   <section id="track"></section>
 
   <footer>
-    <p><strong>这是规则筛出的候选清单，不是买入建议。</strong>所有阈值是经验起点，大部分没有用实盘样本验证；雷达、突破的台账样本还少；信号台是按规则记账的模拟账户。</p>
+    <p><strong>这是规则筛出的候选清单，不是买入建议。</strong>所有阈值是经验起点，大部分没有用实盘样本验证；雷达的台账样本还少；信号台是按规则记账的模拟账户。</p>
     <p>A 股 T+1：买入当天不能卖，止损最早第二天生效。一字涨停开盘买不到。</p>
     <p>数据来自新浪、巨潮、乐咕等免费公开源，每个交易日收盘后自动生成。红色为涨，绿色为跌。</p>
   </footer>
@@ -231,7 +231,7 @@ footer strong { color: var(--ink); }
   function renderSwing(list) {
     const a = list.filter(x => x.grade === 'A').length;
     const head = `<div class="sechead"><h2>突破</h2><p>强势上涨后整理完毕、准备再次突破</p><span class="count">A ${a} · B ${list.length - a}</span></div>`;
-    if (!list.length) return head + `<div class="empty">今天没有突破候选。</div>`;
+    if (!list.length) return '';   // 2026-12-14 突破停用：没有数据就不显示这一栏
     return head + `<div class="cards">${list.map(x => `<article class="card ${x.grade}">
       <div class="hd"><span class="grade ${x.grade}">${x.grade}</span>${stock(x.name, x.code)}<span class="status">${esc(x.status)} · 当日 ${pct(x.day)}</span></div>
       ${levels(x.trigger, x.stop, x.stopPct)}
@@ -241,7 +241,7 @@ footer strong { color: var(--ink); }
     </article>`).join('')}</div>`;
   }
   function renderPaper(p) {
-    const head = `<div class="sechead"><h2>信号台 · 模拟交易</h2><p>100 万按规则模拟：自选 75 / 突破 10 / 动量 15，收盘出信号、次日开盘成交</p></div>`;
+    const head = `<div class="sechead"><h2>信号台 · 模拟交易</h2><p>100 万按规则模拟：自选 85 / 动量 15，收盘出信号、次日开盘成交</p></div>`;
     if (!p) return head + `<div class="empty">这一天没有信号台记录。</div>`;
     const P = v => v == null ? '—' : (v > 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
     const C = v => v == null ? 'flat' : v > 0 ? 'up' : v < 0 ? 'down' : 'flat';
@@ -274,7 +274,7 @@ footer strong { color: var(--ink); }
       <div class="stat"><span>T+3 平均收益</span><b class="${cls(t.avg)}">${sgn(t.avg)}</b></div>
       <div class="stat"><span>T+3 胜率</span><b>${t.win}%</b></div></div>
       <p class="caveat">雷达入场价按扫描日次日开盘价计（T+1 下真正买得到的价格）。</p>` : '';
-    const keep = d.ledger.filter(r => r.grade !== '全部' || r.strat !== '突破').filter(r => !(r.strat !== '突破' && r.grade !== '全部'));
+    const keep = d.ledger.filter(r => r.strat !== '突破' && r.grade === '全部');   // 2026-12-14 突破停用，不再展示
     const ledger = d.ledger.length ? `<div class="scroll"><table><thead><tr><th>策略</th><th class="r">信号</th><th class="r">已入场</th><th class="r">已了结</th><th class="r">胜率</th><th class="r">平均收益</th><th class="r">平均 R</th></tr></thead><tbody>
       ${keep.map(r => `<tr><td>${esc(r.strat)}${r.grade !== '全部' ? ` <span class="grade ${r.grade}" style="width:18px;height:18px;font-size:11px">${r.grade}</span>` : ''}</td>
         <td class="cell-pct">${r.signals ?? '—'}</td><td class="cell-pct">${r.entered ?? '—'}</td><td class="cell-pct">${r.closed ?? '—'}</td>
